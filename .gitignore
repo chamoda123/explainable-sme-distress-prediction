@@ -1,0 +1,15 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.env
+venv/
+.venv/
+
+# Keep large datasets and binary artifacts out of Git
+data/
+*.parquet
+*.zip
+*.joblib
+*.pkl
