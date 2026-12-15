@@ -1,0 +1,4 @@
+Condition,Top_Feature,Rank_Agreement,Sign_Agreement,Spearman_WC,Spearman_CF_Ratio,Max_Additivity_Err
+2_RF_No_SMOTE,Net_profit+depreciation/total_liabilities,10/10,10/10,0.9863,0.9919,5.27e-15
+3_RF_SMOTE_TrainOnly,Net_profit+depreciation/total_liabilities,10/10,10/10,0.9921,0.9924,5.81e-14
+4_RF_ClassWeighted,Net_profit+depreciation/total_liabilities,10/10,10/10,0.9914,0.994,4.76e-13
