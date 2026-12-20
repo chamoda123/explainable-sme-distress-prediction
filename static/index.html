@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SME Distress Screener</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Chart.js library for the SHAP chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Page header -->
+        <header>
+            <h1>Explainable SME Financial Distress Screener</h1>
+            <p class="subtitle">Random Forest Model | Cutoff Threshold: 0.0319 | Runs in memory (no user data saved)</p>
+        </header>
+
+        <!-- Tabs for single and batch prediction -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('single', this)">Single SME Check</button>
+            <button class="tab-btn" onclick="openTab('batch', this)">Batch CSV Upload</button>
+        </div>
+
+        <!-- Single SME prediction -->
+        <div id="single" class="tab-content active">
+            <h2>Enter Financial Ratios</h2>
+
+            <div class="input-grid">
+                <div class="form-group">
+                    <label for="working_capital">Working Capital</label>
+                    <input type="number" id="working_capital" value="0.05" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label for="cash_flow_ratio">Cash-Flow Coverage Ratio</label>
+                    <input type="number" id="cash_flow_ratio" value="0.10" step="0.01">
+                </div>
+            </div>
+
+            <button class="primary-btn" onclick="predictSingle()">Predict Distress Risk</button>
+
+            <div id="single-error" class="error-box hidden"></div>
+
+            <!-- Display prediction results -->
+            <div id="single-result" class="hidden">
+                <h2>Prediction Result</h2>
+
+                <div id="risk-card" class="risk-card">
+                    <h3 id="risk-tier">Risk Tier: -</h3>
+                    <p id="risk-prob"> Distress Probability: -</p>
+                    <p id="risk-flag">Flagged for review: -</p>
+                </div>
+
+                <!-- Show the main factors behind the prediction -->
+                <h2>Why did the model make this prediction? (TreeSHAP)</h2>
+
+                <div class="shap-grid">
+                    <div class="chart-box">
+                        <canvas id="shapChart"></canvas>
+                    </div>
+
+                    <div class="table-box">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Input Value</th>
+                                    <th>SHAP Value</th>
+                                    <th>Impact</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shap-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch prediction using a CSV file -->
+        <div id="batch" class="tab-content">
+            <h2>Upload a CSV File</h2>
+
+            <p class="hint">Required columns: <code>working_capital</code> and <code>cash_flow_ratio</code></p>
+
+            <input type="file" id="csv-file" accept=".csv">
+            <button class="primary-btn" onclick="predictBatch()">Score All Rows</button>
+
+            <div id="batch-error" class="error-box hidden"></div>
+
+            <!-- Display batch prediction summary and results -->
+            <div id="batch-result" class="hidden">
+                <div class="summary-grid">
+                    <div class="metric-box">
+                        <span>Total Rows</span>
+                        <strong id="m-total">0</strong>
+                    </div>
+
+                    <div class="metric-box">
+                        <span>Flagged for Review</span>
+                        <strong id="m-flagged">0</strong>
+                    </div>
+
+                    <div class="metric-box">
+                        <span>Could Not Score</span>
+                        <strong id="m-unscorable">0</strong>
+                    </div>
+                </div>
+
+                <button class="secondary-btn" onclick="downloadCSV()">Download Results as CSV</button>
+
+                <!-- Show results for each row -->
+                <div class="table-scroll">
+                    <table id="batch-table">
+                        <thead id="batch-thead"></thead>
+                        <tbody id="batch-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
