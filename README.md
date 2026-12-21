@@ -11,3 +11,7 @@ A FastAPI and Random Forest web app to predict SME financial distress risk with 
 1. Install packages:
    ```bash
    pip install -r requirements.txt
+
+2. Start the server (PowerShell):
+   ```powershell
+   $env:OPENBLAS_NUM_THREADS=1; py -m uvicorn api:app --reload
