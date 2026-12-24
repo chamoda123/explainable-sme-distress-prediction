@@ -1,5 +1,4 @@
 
-
 :root {
     --navy: #1B365D;
     --navy-dark: #122440;
@@ -346,6 +345,11 @@ h3 {
     border-radius: 8px;
     padding: 14px 18px;
     margin-bottom: 18px;
+}
+
+.additivity-box summary {
+    cursor: pointer;
+    color: var(--navy);
 }
 
 .additivity-box p {

@@ -138,22 +138,30 @@ async function predictSingle() {
             card.classList.add("elevated");
         }
 
-        // Show the main risk result
+        // Show the main risk result in simple words
         let flagText = "No";
         if (data.flagged) {
-            flagText = "Yes";
+            flagText = "Yes — please review manually";
         }
 
-        document.getElementById("risk-tier").textContent = "Risk Tier: " + data.tier;
-        document.getElementById("risk-prob").textContent = "1-Year Distress Probability: " + data.probability_pct.toFixed(2) + "%";
-        document.getElementById("risk-flag").textContent = "Flagged for review: " + flagText;
+        let simpleTier = data.tier;
+        if (tierLower.includes("low")) {
+            simpleTier = "Low Risk (Looks Healthy)";
+        } else if (tierLower.includes("watch")) {
+            simpleTier = "Medium Risk (Watchlist)";
+        } else {
+            simpleTier = "High Risk (Needs Review)";
+        }
+
+        document.getElementById("risk-tier").textContent = simpleTier;
+        document.getElementById("risk-prob").textContent =
+            "Estimated chance of financial trouble in 1 year: " + data.probability_pct.toFixed(1) + "% (Warning limit: 3.2%)";
+        document.getElementById("risk-flag").textContent = "Recommended action: Flagged for review (" + flagText + ")";
 
         // Build the TreeSHAP contributions table
         let tbody = document.getElementById("shap-table-body");
         tbody.innerHTML = "";
 
-        let wcShap = 0;
-        let cfShap = 0;
         let shapSum = 0;
         let chartLabels = [];
         let chartValues = [];
@@ -175,14 +183,6 @@ async function predictSingle() {
             rowHtml = rowHtml + "</tr>";
             tbody.innerHTML += rowHtml;
 
-            // Save values for the plain-English summary and total check
-            let labelLower = c.label.toLowerCase();
-            if (labelLower.includes("working")) {
-                wcShap = c.shap_value;
-            }
-            if (labelLower.includes("cash")) {
-                cfShap = c.shap_value;
-            }
             shapSum = shapSum + Number(c.shap_value);
 
             // Save values for the bar chart
@@ -196,7 +196,7 @@ async function predictSingle() {
             }
         }
 
-        // Show Baseline + SHAP Sum = Model Probability (Additivity Check)
+        // Show Baseline + SHAP Sum = Model Probability (Additivity Check for reviewers/auditors)
         let baseVal = Number(data.base_value);
         let total = baseVal + shapSum;
         let sumSign = "";
@@ -208,25 +208,22 @@ async function predictSingle() {
         document.getElementById("additivity-total").textContent =
             "Base Value (" + baseVal.toFixed(6) + ") + SHAP Sum (" + sumSign + shapSum.toFixed(6) + ") = " + total.toFixed(6) + " | Model Prob: " + modelProb.toFixed(6);
 
-        // Show a plain-English summary
-        let reasons = [];
-        if (wcShap > 0) {
-            reasons.push("Working Capital (" + wc + ") pushed distress risk UP by +" + (wcShap * 100).toFixed(2) + " pp");
-        } else if (wcShap < 0) {
-            reasons.push("Working Capital (" + wc + ") pulled distress risk DOWN by " + (wcShap * 100).toFixed(2) + " pp");
-        }
+        // Show a very simple explanation anyone can understand
+        let simpleReasons = [];
 
-        if (cfShap > 0) {
-            reasons.push("Cash-Flow Coverage (" + cf + ") pushed distress risk UP by +" + (cfShap * 100).toFixed(2) + " pp");
-        } else if (cfShap < 0) {
-            reasons.push("Cash-Flow Coverage (" + cf + ") pulled distress risk DOWN by " + (cfShap * 100).toFixed(2) + " pp");
-        }
-
-        if (reasons.length > 0) {
-            document.getElementById("plain-english-reason").textContent = reasons.join("; ") + ".";
+        if (wc < 0) {
+            simpleReasons.push("Working Capital is negative (" + wc + "), meaning short-term bills are higher than short-term cash/assets.");
         } else {
-            document.getElementById("plain-english-reason").textContent = "Both indicators are near the model baseline for this SME.";
+            simpleReasons.push("Working Capital is positive (" + wc + "), meaning the business has enough short-term cash to cover bills.");
         }
+
+        if (cf < 0) {
+            simpleReasons.push("Cash-Flow Ratio is negative (" + cf + "), meaning the business is not generating enough cash to cover its debts.");
+        } else {
+            simpleReasons.push("Cash-Flow Ratio is positive (" + cf + "), meaning the business generates cash to help cover its debts.");
+        }
+
+        document.getElementById("plain-english-reason").textContent = simpleReasons.join(" ");
 
         // Show simple action tips
         let tipsList = document.getElementById("action-tips");

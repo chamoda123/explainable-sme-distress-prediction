@@ -40,13 +40,13 @@
             <div class="home-grid">
                 <div class="home-card">
                     <h3>Single Business Check</h3>
-                    <p>Check one SME, test example businesses, and see plain-English TreeSHAP reasons behind the risk score.</p>
+                    <p>Check one business, test example scenarios, and see simple reasons behind the risk score.</p>
                     <button class="primary-btn" onclick="goToTab('single')">Check One Business &rarr;</button>
                 </div>
 
                 <div class="home-card">
                     <h3>Multiple Businesses (CSV)</h3>
-                    <p>Upload a CSV file to screen many SMEs together and download all checked results.</p>
+                    <p>Upload a CSV file to check many businesses together and download all results.</p>
                     <button class="secondary-btn" onclick="goToTab('batch')">Upload File (CSV) &rarr;</button>
                 </div>
             </div>
@@ -67,7 +67,7 @@
                     <option value="custom">Custom / Enter manually</option>
                     <option value="healthy">Healthy Shop (Low Risk)</option>
                     <option value="borderline">Borderline SME (Near Cutoff)</option>
-                    <option value="struggling">Struggling Cafe (Elevated Risk)</option>
+                    <option value="struggling">Struggling Cafe (High Risk)</option>
                 </select>
             </div>
 
@@ -114,36 +114,36 @@
                 </div>
             </div>
 
-            <button class="primary-btn" onclick="predictSingle()">Predict Distress Risk</button>
+            <button class="primary-btn" onclick="predictSingle()">Check Business Risk</button>
 
             <!-- Inline validation / API error message -->
             <div id="single-error" class="error-box hidden"></div>
 
             <!-- Display prediction results -->
             <div id="single-result" class="hidden">
-                <h2>Prediction Result</h2>
+                <h2>Result Summary</h2>
 
                 <div id="risk-card" class="risk-card">
-                    <h3 id="risk-tier">Risk Tier: -</h3>
-                    <p id="risk-prob">Distress Probability: -</p>
-                    <p id="risk-flag">Flagged for review: -</p>
+                    <h3 id="risk-tier">Risk Level: -</h3>
+                    <p id="risk-prob">Estimated chance of trouble: -</p>
+                    <p id="risk-flag">Recommended action: -</p>
                 </div>
 
-                <!-- Plain-English summary of why the score was given -->
+                <!-- Very simple explanation for anyone -->
                 <div class="reason-box">
-                    <h3>Plain-English Summary</h3>
+                    <h3>Why did this business get this result?</h3>
                     <p id="plain-english-reason">-</p>
                 </div>
 
-                <!-- Baseline + contribution total (TreeSHAP additivity) -->
-                <div class="additivity-box">
-                    <h3>Baseline + Feature Contributions (Additivity Check)</h3>
-                    <p id="additivity-total">-</p>
+                <!-- Simple improvement tips -->
+                <div class="tips-box">
+                    <h3>What can be improved?</h3>
+                    <ul id="action-tips"></ul>
                 </div>
 
-                <!-- Show the main factors behind the prediction -->
-                <h2>Why did the model make this prediction? (TreeSHAP)</h2>
-                <p class="hint">Colour-blind-safe chart: <strong>Orange</strong> pushes risk up | <strong>Blue</strong> pulls risk down</p>
+                <!-- Visual chart and table -->
+                <h2>How each figure affected the risk score</h2>
+                <p class="hint"><strong>Orange</strong> pushes risk up | <strong>Blue</strong> pulls risk down</p>
 
                 <div class="shap-grid">
                     <div class="chart-box">
@@ -154,9 +154,9 @@
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Feature</th>
-                                    <th>Input Value</th>
-                                    <th>SHAP Value</th>
+                                    <th>Factor</th>
+                                    <th>Your Value</th>
+                                    <th>Score Effect</th>
                                     <th>Impact</th>
                                 </tr>
                             </thead>
@@ -165,11 +165,11 @@
                     </div>
                 </div>
 
-                <!-- Simple improvement tips -->
-                <div class="tips-box">
-                    <h3>What can be improved?</h3>
-                    <ul id="action-tips"></ul>
-                </div>
+                <!-- Hidden technical math proof for reviewers / supervisors -->
+                <details class="additivity-box">
+                    <summary><strong>[+] Show technical details (for reviewers / auditors)</strong></summary>
+                    <p id="additivity-total" style="margin-top: 8px;">-</p>
+                </details>
 
                 <!-- Model attribution & advisory note -->
                 <p class="attribution-note">
